@@ -1,0 +1,16 @@
+version: 2
+
+models:
+  - name: stg_payers
+    description: "One row per payer, cleaned from the raw Synthea payers file."
+    columns:
+      - name: payer_id
+        tests: [unique, not_null]
+
+  - name: stg_encounters
+    description: "One row per encounter, treated as a claim, with typed dates and costs."
+    columns:
+      - name: encounter_id
+        tests: [unique, not_null]
+      - name: encounter_date
+        tests: [not_null]

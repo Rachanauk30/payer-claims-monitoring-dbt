@@ -1,0 +1,9 @@
+version: 2
+
+sources:
+  - name: raw
+    database: payer_project
+    schema: raw
+    tables:
+      - name: payers
+      - name: encounters
