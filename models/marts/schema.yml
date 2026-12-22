@@ -1,0 +1,30 @@
+version: 2
+
+models:
+  - name: dim_periods
+    description: "One row per time period in the monitored window."
+    columns:
+      - name: period_start
+        tests: [unique, not_null]
+
+  - name: fct_payer_volume
+    description: "Claim count and total cost per payer per period."
+    tests:
+      - dbt_utils.unique_combination_of_columns:
+          combination_of_columns: [payer_id, period_start]
+    columns:
+      - name: payer_id
+        tests:
+          - not_null
+          - relationships:
+              to: ref('stg_payers')
+              field: payer_id
+
+  - name: fct_payer_volume_anomalies
+    description: "Every payer-period with a trailing average, z-score and anomaly flag."
+    tests:
+      - dbt_utils.unique_combination_of_columns:
+          combination_of_columns: [payer_id, period_start]
+    columns:
+      - name: is_anomaly
+        tests: [not_null]

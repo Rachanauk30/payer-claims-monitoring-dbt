@@ -19,3 +19,8 @@ models:
       +materialized: view
     marts:
       +materialized: table
+
+vars:
+  time_grain: "month"
+  history_years: 5
+  min_avg_claims: 5
