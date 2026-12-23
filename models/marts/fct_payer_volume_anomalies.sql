@@ -29,11 +29,30 @@ final as (
     select *,
         (claim_count - trailing_avg) / nullif(trailing_std, 0) as z_score
     from scored
+),
+flagged as (
+    select *,
+        case when periods_of_history = 8
+              and trailing_avg >= {{ var('min_avg_claims') }}
+              and abs(z_score) > {{ var('z_threshold', 3) }}
+             then true else false end as is_stat_flag,
+        case when z_score < 0 then 'drop' else 'spike' end as anomaly_type
+    from final
+),
+scoped as (
+    select *,
+        sum(case when is_stat_flag then 1 else 0 end)
+            over (partition by period_start, anomaly_type) as payers_flagged_in_period
+    from flagged
 )
 select *,
-    case when periods_of_history = 8
-          and trailing_avg >= {{ var("min_avg_claims") }}
-          and abs(z_score) > 3
+    case when is_stat_flag
+          and ( (anomaly_type = 'spike' and claim_count > trailing_avg * {{ var('spike_ratio', 2.0) }})
+             or (anomaly_type = 'drop'  and claim_count < trailing_avg * {{ var('drop_ratio', 0.5) }}) )
          then true else false end as is_anomaly,
-    case when z_score < 0 then 'drop' else 'spike' end as anomaly_type
-from final
+    case
+        when not is_stat_flag then null
+        when payers_flagged_in_period >= {{ var('market_wide_min_payers', 3) }} then 'market_wide'
+        else 'payer_specific'
+    end as anomaly_scope
+from scoped
