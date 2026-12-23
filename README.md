@@ -39,7 +39,7 @@ Real data doesn't come labelled, so I planted two known problems in a copy of th
 | Payer-specific alerts in total | 10 | 3 |
 | Market-wide flags | 10 | 5 |
 
-![Flagged payer-months](docs/images/alerts-chart.png)
+![Flagged payer-months](docs/images/alerts.png)
 
 ## What I found
 
